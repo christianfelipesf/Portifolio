@@ -222,7 +222,10 @@
         /* MODO PDF: so a secao curriculo importa */
         .pdf-mode { background: #ffffff; }
         .pdf-mode .no-pdf { display: none !important; }
-        .pdf-mode .section-container { box-shadow: none; border: 1px solid #eee; }
+        .pdf-mode .section-container { box-shadow: none; border: 1px solid #eee; padding: 24px; margin-bottom: 12px; }
+        .pdf-mode .section-title { font-size: 1.4rem; margin-bottom: 12px; }
+        .pdf-mode .section-paragraph { font-size: 0.95rem; margin-bottom: 10px; }
+        .pdf-mode .exp-item { margin-bottom: 12px; }
 
         @media (max-width: 768px) {
             .menu-btn { display: block; }
@@ -599,14 +602,15 @@
                         var pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
                         var pageW = 210, pageH = 297;
                         var imgW = pageW;
-                        var imgH = canvas.height * pageW / canvas.width;
+                        var imgH = canvas.height * imgW / canvas.width;
+                        var imgData = canvas.toDataURL('image/png');
                         if (imgH > pageH) {
                             var k = pageH / imgH;
                             imgW = imgW * k;
                             imgH = pageH;
                         }
                         var x = (pageW - imgW) / 2;
-                        pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', x, 0, imgW, imgH);
+                        pdf.addImage(imgData, 'PNG', x, 0, imgW, imgH);
                         pdf.save('Curriculo_Christian_Felipe.pdf');
                     } catch (err) {
                         console.error(err);
