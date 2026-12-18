@@ -9,8 +9,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="stylesheet" href="loading.css">
     <script src="loading.js" defer></script>
     <style>
@@ -243,13 +241,20 @@
         }
         @media (min-width: 769px) { .nav-links { display: flex !important; } }
 
-        /* IMPRESSAO: fallback do PDF mostra so o curriculo */
+        /* IMPRESSAO: gera o PDF do curriculo em vetor (texto nitido) */
+        @page { size: A4; margin: 10mm; }
         @media print {
             body { background: #ffffff; }
             .navbar-google, .footer-google, #loading-overlay, .no-pdf { display: none !important; }
             .view:not(#view-curriculo) { display: none !important; }
             #view-curriculo { display: block !important; }
-            .section-container { box-shadow: none; border: 1px solid #ddd; }
+            main { padding: 0 !important; max-width: 100% !important; }
+            .section-container { box-shadow: none; border: 1px solid #ddd; padding: 16px 20px; margin-bottom: 10px; }
+            .section-title { font-size: 1.3rem; margin-bottom: 10px; }
+            .section-paragraph { font-size: 0.9rem; margin-bottom: 8px; }
+            .exp-item { margin-bottom: 10px; }
+            .skill-list { gap: 8px; }
+            .skill-list li { padding: 8px; }
         }
     </style>
 </head>
@@ -558,8 +563,9 @@
             if (yearEl) yearEl.textContent = String(thisYear);
         })();
 
-        // PDF: gera APENAS a secao curriculo (#cv-content) em UMA pagina A4,
-        // mesmo vindo de outra secao. Se a biblioteca falhar, cai para impressao.
+        // PDF: usa a impressao do navegador (vetor: texto nitido, nunca
+        // esbranquicado). O CSS de impressao mostra APENAS o curriculo em
+        // A4, mesmo vindo de outra secao. Escolha "Salvar como PDF".
         function gerarPDF() {
             var prev = null;
             var active = document.querySelector('.view:not([hidden])');
@@ -567,11 +573,7 @@
             var cvView = document.getElementById('view-curriculo');
             if (cvView) cvView.hidden = false;
 
-            document.body.classList.add('pdf-mode');
-            var element = document.getElementById('cv-content');
-
             function restore() {
-                document.body.classList.remove('pdf-mode');
                 if (prev && prev !== 'curriculo') {
                     if (cvView) cvView.hidden = true;
                     document.querySelectorAll('.view').forEach(function (v) {
@@ -580,52 +582,13 @@
                 }
             }
 
-            function printFallback() {
-                if (cvView) cvView.hidden = false;
-                document.body.classList.add('pdf-mode');
-                var done = false;
-                function cleanup() {
-                    if (!done) { done = true; restore(); }
-                }
-                window.addEventListener('afterprint', cleanup, { once: true });
-                window.print();
-                window.setTimeout(cleanup, 1500);
+            var done = false;
+            function cleanup() {
+                if (!done) { done = true; restore(); }
             }
-
-            try {
-                if (typeof html2canvas === 'undefined' || !window.jspdf) {
-                    printFallback();
-                    return;
-                }
-                html2canvas(element, { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' }).then(function (canvas) {
-                    try {
-                        var pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
-                        var pageW = 210, pageH = 297;
-                        var imgW = pageW;
-                        var imgH = canvas.height * imgW / canvas.width;
-                        var imgData = canvas.toDataURL('image/png');
-                        if (imgH > pageH) {
-                            var k = pageH / imgH;
-                            imgW = imgW * k;
-                            imgH = pageH;
-                        }
-                        var x = (pageW - imgW) / 2;
-                        pdf.addImage(imgData, 'PNG', x, 0, imgW, imgH);
-                        pdf.save('Curriculo_Christian_Felipe.pdf');
-                    } catch (err) {
-                        console.error(err);
-                        printFallback();
-                        return;
-                    }
-                    restore();
-                }).catch(function (err) {
-                    console.error(err);
-                    printFallback();
-                });
-            } catch (err) {
-                console.error(err);
-                printFallback();
-            }
+            window.addEventListener('afterprint', cleanup, { once: true });
+            window.print();
+            window.setTimeout(cleanup, 1500);
         }
     </script>
 </body>
