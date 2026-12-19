@@ -8,9 +8,7 @@
     <title>Christian Felipe — Portfólio</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="loading.css">
-    <script src="loading.js" defer></script>
+    <link rel="stylesheet" href="tailwind.css">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -245,7 +243,7 @@
         @page { size: A4; margin: 8mm; }
         @media print {
             body { background: #ffffff; }
-            .navbar-google, .footer-google, #loading-overlay, .no-pdf { display: none !important; }
+            .navbar-google, .footer-google, .no-pdf { display: none !important; }
             .view:not(#view-curriculo) { display: none !important; }
             #view-curriculo { display: block !important; }
             main { padding: 0 !important; max-width: 100% !important; }
@@ -277,11 +275,6 @@
     </style>
 </head>
 <body>
-
-    <!-- LOADING UNIFICADO (entrada + transicao entre secoes) -->
-    <div id="loading-overlay" role="status" aria-label="Carregando página">
-        <div class="loader-spinner" aria-hidden="true"></div>
-    </div>
 
     <header class="navbar-google no-pdf">
         <div class="nav-inner">
